@@ -277,38 +277,41 @@
   margin-bottom: 8px;
   padding: 2px 14px;
 }
-.fx {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-.fx.rainy {
-  background: repeating-linear-gradient(
-    105deg,
-    transparent 0 37px,
-    #fff3 38px,
-    transparent 39px 71px
-  );
-  background-size: 300px 300px;
-  animation: fall 0.6s linear infinite;
-}
-.fx.snowy {
-  background: radial-gradient(circle, #fff 2px, transparent 3px) 0 0 / 90px
-    100px;
-  animation: fall 3s linear infinite;
-}
-@keyframes fall {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 0 300px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .app * {
     animation: none !important;
     transition: none !important;
   }
+}
+
+.nav {
+  position: relative;
+  z-index: 2;
+}
+.nav form {
+  position: relative;
+}
+.suggestions {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: max(100%, 300px);
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 16px;
+  background: #000d;
+  text-shadow: none;
+}
+.nav .suggestions button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  color: #fff;
+  font-weight: 400;
+  border-radius: 10px;
+}
+.nav .suggestions button:hover,
+.nav .suggestions button:focus {
+  background: #fff3;
 }

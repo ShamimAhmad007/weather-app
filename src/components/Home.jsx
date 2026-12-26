@@ -112,11 +112,43 @@ const Home = () => {
     };
   }, [city]);
 
+  const [suggestions, setSuggestions] = useState([]);
+
+  useEffect(() => {
+    const text = query.trim();
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      if (text.length < 3) return setSuggestions([]);
+      try {
+        const res = await fetch(
+          `https://api.weatherapi.com/v1/search.json?key=${API_KEY}&q=${encodeURIComponent(text)}`,
+          { signal: controller.signal },
+        );
+        setSuggestions(res.ok ? await res.json() : []);
+      } catch {
+        // ignore cancelled or failed suggestion requests
+      }
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
+
+  const pick = (place) => {
+    setCity(`id:${place.id}`);
+    setSelected(null);
+    setQuery("");
+    setSuggestions([]);
+  };
+
   const search = (e) => {
     e.preventDefault();
     if (query.trim()) {
       setCity(query.trim());
       setSelected(null);
+      setQuery("");
+      setSuggestions([]);
     }
   };
 
@@ -150,7 +182,6 @@ const Home = () => {
         backgroundImage: `linear-gradient(#0003, #0009), url(/${sky}.jpg)`,
       }}
     >
-      {(sky === "rainy" || sky === "snowy") && <div className={`fx ${sky}`} />}
       <nav className="nav">
         <strong>☁ Mausam</strong>
         <span className="date">
@@ -177,8 +208,21 @@ const Home = () => {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="City, country"
             aria-label="City"
+            autoComplete="off"
           />
           <button>Search</button>
+          {query.trim().length >= 3 && suggestions.length > 0 && (
+            <ul className="suggestions">
+              {suggestions.map((place) => (
+                <li key={place.id}>
+                  <button type="button" onClick={() => pick(place)}>
+                    {place.name}, {place.region && `${place.region}, `}
+                    {place.country}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </form>
       </nav>
 
