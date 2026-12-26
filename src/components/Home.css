@@ -1,0 +1,314 @@
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+  background-size: cover;
+  background-position: center;
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  margin: 16px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: #0005;
+  backdrop-filter: blur(12px);
+}
+.nav form {
+  display: flex;
+  gap: 8px;
+}
+.nav input,
+.nav button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: inherit;
+}
+.nav input {
+  width: 160px;
+  background: #fff;
+  color: #111;
+}
+.nav button {
+  background: #ffd54f;
+  color: #111;
+  cursor: pointer;
+}
+.message {
+  text-align: center;
+}
+.report {
+  margin-top: auto;
+  padding: 24px 5vw;
+  text-shadow: 0 1px 8px #000a;
+}
+.temp {
+  font-size: clamp(96px, 18vw, 200px);
+  font-weight: 200;
+  line-height: 1;
+  margin: 0;
+}
+.report h1 {
+  margin: 0 0 24px;
+  font-size: clamp(32px, 6vw, 64px);
+}
+.report dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 48px;
+  border-top: 1px solid #fff6;
+  padding-top: 16px;
+}
+.report dd {
+  margin: 4px 0 0;
+  font-size: 24px;
+}
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.days li {
+  flex: 1;
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  border-radius: 16px;
+  background: #fff2;
+  backdrop-filter: blur(8px);
+}
+.report a {
+  color: inherit;
+}
+
+.report {
+  margin: auto;
+  width: 100%;
+  max-width: 900px;
+  box-sizing: border-box;
+  text-align: center;
+}
+.report dl {
+  justify-content: center;
+  border: 0;
+}
+.report dl div {
+  min-width: 120px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #fff2;
+  backdrop-filter: blur(10px);
+}
+.report dd {
+  margin-left: 0;
+}
+.wave {
+  overflow-x: auto;
+  margin-bottom: 12px;
+}
+.wave svg {
+  width: 100%;
+  min-width: 600px;
+}
+
+.nav {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 20px 5vw;
+  background: none;
+  backdrop-filter: none;
+  border-radius: 0;
+  text-shadow: 0 1px 8px #000a;
+}
+.nav strong {
+  font-size: 24px;
+  letter-spacing: 1px;
+}
+.nav form {
+  gap: 0;
+  padding: 4px;
+  border-radius: 40px;
+  background: #fff3;
+  border: 1px solid #fff5;
+  backdrop-filter: blur(16px);
+}
+.nav input {
+  width: 200px;
+  background: transparent;
+  color: #fff;
+  outline: none;
+}
+.nav input::placeholder {
+  color: #fffc;
+}
+.nav form:focus-within {
+  border-color: #fff;
+}
+.nav button {
+  border-radius: 40px;
+  padding: 10px 22px;
+  background: #fff;
+  font-weight: 600;
+}
+
+/* Fit on one screen */
+.app {
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 540px;
+  overflow: hidden;
+}
+.nav {
+  padding-top: 12px;
+  padding-bottom: 8px;
+}
+.report {
+  padding-top: 0;
+  padding-bottom: 8px;
+}
+.report p {
+  margin: 0;
+}
+.temp {
+  font-size: min(20vh, 160px);
+}
+.report h1 {
+  font-size: min(6vh, 48px);
+  margin: 0 0 1.5vh;
+}
+.report dl {
+  margin: 0;
+  padding: 0;
+  gap: 16px;
+}
+.report dl div {
+  padding: 1vh 12px;
+}
+.report dd {
+  font-size: 20px;
+}
+.wave {
+  margin: 0;
+  overflow-y: hidden;
+}
+.wave svg {
+  height: min(22vh, 160px);
+}
+
+@media (max-width: 600px) {
+  .app {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+}
+
+/* Animation and interaction */
+.app {
+  position: relative;
+  isolation: isolate;
+  transition:
+    background-image 1s,
+    background-color 1s;
+}
+.report > * {
+  animation: up 0.7s both;
+}
+.report > :nth-child(n + 4) {
+  animation-delay: 0.2s;
+}
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+.report dl div {
+  transition:
+    transform 0.25s,
+    background 0.25s;
+}
+.report dl div:hover {
+  transform: translateY(-6px);
+  background: #fff4;
+}
+.line {
+  stroke-dasharray: 1;
+  animation: draw 1.8s ease-out both;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.point {
+  cursor: pointer;
+}
+.point:hover circle {
+  r: 9px;
+}
+.tools {
+  display: flex;
+  gap: 8px;
+}
+.tools button,
+.back {
+  border: 1px solid #fff6;
+  border-radius: 30px;
+  padding: 8px 14px;
+  font: inherit;
+  color: #fff;
+  background: #fff2;
+  cursor: pointer;
+}
+.back {
+  align-self: center;
+  margin-bottom: 8px;
+  padding: 2px 14px;
+}
+.fx {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.fx.rainy {
+  background: repeating-linear-gradient(
+    105deg,
+    transparent 0 37px,
+    #fff3 38px,
+    transparent 39px 71px
+  );
+  background-size: 300px 300px;
+  animation: fall 0.6s linear infinite;
+}
+.fx.snowy {
+  background: radial-gradient(circle, #fff 2px, transparent 3px) 0 0 / 90px
+    100px;
+  animation: fall 3s linear infinite;
+}
+@keyframes fall {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 300px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
