@@ -80,6 +80,53 @@ const Wave = ({ hours, unit, selected, onSelect }) => {
   );
 };
 
+const Icon = ({ code }) => {
+  const clear = code <= 1;
+  const partly = code === 2;
+  const fog = code === 45 || code === 48;
+  const snow = (code >= 71 && code <= 77) || code === 85 || code === 86;
+  const storm = code >= 95;
+  const rain = code >= 51 && !snow && !storm;
+
+  return (
+    <svg
+      className="wicon"
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+      strokeLinecap="round"
+    >
+      {(clear || partly) && (
+        <g
+          transform={partly ? "translate(-7 -8) scale(0.85)" : ""}
+          stroke="#ffd54f"
+          strokeWidth="3"
+        >
+          <circle cx="24" cy="24" r="8" fill="#ffd54f" />
+          <path d="M24 6v5M24 37v5M6 24h5M37 24h5M11 11l4 4M33 33l4 4M11 37l4-4M33 15l4-4" />
+        </g>
+      )}
+      {!clear && (
+        <path
+          d="M14 33a7 7 0 0 1 0-14 11 11 0 0 1 21 2 6 6 0 0 1-1 12z"
+          fill="#fff"
+        />
+      )}
+      {rain && (
+        <path
+          d="M17 37l-2 6M25 37l-2 6M33 37l-2 6"
+          stroke="#64b5f6"
+          strokeWidth="3"
+        />
+      )}
+      {snow && (
+        <path d="M16 39h.1M24 43h.1M32 39h.1" stroke="#fff" strokeWidth="5" />
+      )}
+      {storm && <path d="M26 30l-7 9h6l-3 8 10-11h-6l3-6z" fill="#ffd54f" />}
+      {fog && <path d="M11 38h26M16 44h20" stroke="#cfd8dc" strokeWidth="3" />}
+    </svg>
+  );
+};
+
 const Home = () => {
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("28.61,77.21");
@@ -141,6 +188,35 @@ const Home = () => {
     setQuery("");
     setSuggestions([]);
   };
+
+  const [showDays, setShowDays] = useState(false);
+  const [forecast, setForecast] = useState(null);
+  const lat = data?.location.lat;
+  const lon = data?.location.lon;
+  const place = `${lat},${lon}`;
+
+  useEffect(() => {
+    if (lat === undefined) return;
+    const controller = new AbortController();
+    fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=10&timezone=auto`,
+      { signal: controller.signal },
+    )
+      .then((res) =>
+        res.ok ? res.json() : Promise.reject(new Error("Failed")),
+      )
+      .then((json) =>
+        setForecast({ place: `${lat},${lon}`, daily: json.daily }),
+      )
+      .catch((err) => {
+        if (err.name !== "AbortError")
+          setForecast({ place: `${lat},${lon}`, daily: null });
+      });
+    return () => controller.abort();
+  }, [lat, lon]);
+
+  const daily = forecast?.place === place ? forecast.daily : undefined;
+  const toUnit = (c) => Math.round(unit === "c" ? c : (c * 9) / 5 + 32);
 
   const search = (e) => {
     e.preventDefault();
@@ -267,17 +343,70 @@ const Home = () => {
               <dd>{now.uv}</dd>
             </div>
           </dl>
-          <Wave
-            hours={hours}
-            unit={unit}
-            selected={selected}
-            onSelect={setSelected}
-          />
-          <small>
-            Data from <a href="https://www.weatherapi.com/">WeatherAPI.com</a>
-          </small>
+          <div className="tabs">
+            <button
+              className={showDays ? "" : "active"}
+              onClick={() => setShowDays(false)}
+            >
+              Today
+            </button>
+            <button
+              className={showDays ? "active" : ""}
+              onClick={() => setShowDays(true)}
+            >
+              10 days
+            </button>
+          </div>
+          <div className="slider">
+            <div className={`track ${showDays ? "next" : ""}`}>
+              <div className="panel">
+                <Wave
+                  hours={hours}
+                  unit={unit}
+                  selected={selected}
+                  onSelect={setSelected}
+                />
+              </div>
+              <div className="panel">
+                {daily ? (
+                  <ul className="ten">
+                    {daily.time.map((date, i) => (
+                      <li key={date}>
+                        <span>
+                          {i === 0
+                            ? "Today"
+                            : new Date(`${date}T00:00`).toLocaleDateString(
+                                "en-IN",
+                                { weekday: "short" },
+                              )}
+                        </span>
+                        <Icon code={daily.weather_code[i]} />
+                        <strong>{toUnit(daily.temperature_2m_max[i])}°</strong>
+                        <span className="low">
+                          {toUnit(daily.temperature_2m_min[i])}°
+                        </span>
+                        <small>
+                          💧{daily.precipitation_probability_max[i] ?? 0}%
+                        </small>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>
+                    {daily === null
+                      ? "Could not load the 10-day forecast"
+                      : "Loading..."}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
         </section>
       )}
+      <footer className="credit">
+        <a href="https://www.weatherapi.com/">WeatherAPI.com</a> ·{" "}
+        <a href="https://open-meteo.com/">Open-Meteo</a>
+      </footer>
     </main>
   );
 };
